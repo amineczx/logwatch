@@ -1,0 +1,23 @@
+apiVersion: 1
+
+datasources:
+  - name: LogWatch Logs
+    uid: logwatch-logs
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    isDefault: true
+    jsonData:
+      index: "logs-*"
+      timeField: timestamp
+      logMessageField: message
+      logLevelField: level
+
+  - name: LogWatch Alerts
+    uid: logwatch-alerts
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    jsonData:
+      index: alerts
+      timeField: triggeredAt
