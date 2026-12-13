@@ -6,3 +6,6 @@ spring:
     name: logwatch
   elasticsearch:
     uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
+  mvc:
+    problemdetails:
+      enabled: true
