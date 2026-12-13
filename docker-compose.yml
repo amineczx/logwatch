@@ -37,6 +37,7 @@ services:
     build: ./backend
     environment:
       ELASTICSEARCH_URIS: http://elasticsearch:9200
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     healthcheck:

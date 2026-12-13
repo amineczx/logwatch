@@ -1,0 +1,3 @@
+logwatch:
+  generator:
+    enabled: true
