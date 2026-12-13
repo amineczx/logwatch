@@ -4,8 +4,29 @@ server:
 spring:
   application:
     name: logwatch
+  task:
+    scheduling:
+      pool:
+        size: 2
   elasticsearch:
     uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
   mvc:
     problemdetails:
       enabled: true
+
+logwatch:
+  alerts:
+    interval: 30s
+    error-rate:
+      threshold: 0.10       # share of ERROR logs
+      window: 5m
+      min-logs: 20          # ignore services with too little traffic
+    error-spike:
+      max-errors: 20        # alert above this number of ERROR logs
+      window: 1m
+    slow-response:
+      threshold-ms: 800     # average durationMs
+      window: 5m
+      min-logs: 20
+  notification:
+    webhook-url: ${LOGWATCH_WEBHOOK_URL:}   # empty = disabled

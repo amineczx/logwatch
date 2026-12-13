@@ -71,6 +71,35 @@ public class LogService {
                 buckets(aggregations, "byLevel"), buckets(aggregations, "byService"));
     }
 
+    /** Per-service totals, errors and average duration between two instants. */
+    public List<ServiceMetrics> serviceMetrics(Instant from, Instant to) {
+        Query errors = Query.of(q -> q.term(t -> t.field("level").value(LogLevel.ERROR.name())));
+        NativeQuery query = NativeQuery.builder()
+                .withQuery(toQuery(new LogSearch(null, null, from, to, null)))
+                .withAggregation("services", Aggregation.of(a -> a
+                        .terms(t -> t.field("service").size(100))
+                        .aggregations("errors", Aggregation.of(e -> e.filter(errors)))
+                        .aggregations("timed", Aggregation.of(c -> c.valueCount(v -> v.field("durationMs"))))
+                        .aggregations("duration", Aggregation.of(d -> d.avg(v -> v.field("durationMs"))))))
+                .withMaxResults(0)
+                .build();
+        SearchHits<LogEntry> hits = operations.search(query, LogEntry.class, ALL);
+        ElasticsearchAggregations aggregations = (ElasticsearchAggregations) hits.getAggregations();
+        if (aggregations == null || aggregations.get("services") == null) {
+            return List.of();
+        }
+        Aggregate services = aggregations.get("services").aggregation().getAggregate();
+        if (!services.isSterms()) {
+            return List.of();
+        }
+        return services.sterms().buckets().array().stream().map(bucket -> {
+            long timed = (long) bucket.aggregations().get("timed").valueCount().value();
+            double average = timed == 0 ? 0 : bucket.aggregations().get("duration").avg().value();
+            return new ServiceMetrics(bucket.key().stringValue(), bucket.docCount(),
+                    bucket.aggregations().get("errors").filter().docCount(), timed, average);
+        }).toList();
+    }
+
     private static Map<String, Long> buckets(ElasticsearchAggregations aggregations, String name) {
         Map<String, Long> counts = new LinkedHashMap<>();
         if (aggregations == null || aggregations.get(name) == null) {
