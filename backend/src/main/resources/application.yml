@@ -1,0 +1,8 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: logwatch
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
